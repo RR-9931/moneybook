@@ -664,6 +664,7 @@ html .yc>summary::before,html .yc>summary::after{display:none!important;content:
 .pgrid button small{font-size:11px;color:var(--ink2)}
 .pgrid button[aria-pressed="true"] small{color:inherit;opacity:.9}
 @media (prefers-reduced-motion:reduce){.gbar>i,.gcol i,.ycol i,.ytk i,.yhero,.gpig.happy{animation:none!important}}
+.fsum{border-left:5px solid var(--brand,#7C6CF2)!important;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both}.fsum .kv{padding:3px 0}.fsnet{border-top:1px dashed var(--line);margin-top:4px;padding-top:7px!important}.fsnet span{font-weight:700}
 </style>
 </head>
 <body>
@@ -722,6 +723,7 @@ html .yc>summary::before,html .yc>summary::after{display:none!important;content:
       <select id="fAcc"><option value="">全部户口</option></select>
       <select id="fType"><option value="">全部类型</option><option value="expense">支出</option><option value="income">收入</option><option value="transfer">转账</option><option value="adjust">余额调整</option></select>
     </div>
+    <div class="card fsum" id="fSum" hidden></div>
     <div class="list" id="txList"></div>
     <div class="btnrow" style="margin-top:14px"><button class="btn small" id="exportBtn">导出 CSV</button></div>
   </section>
@@ -1609,6 +1611,35 @@ function txRow(t){
 }
 var histId=null;
 function openAccHist(id){ histId=id; $("#q").value=""; $("#fType").value=""; showTab("tx"); renderTx(); }
+// 记录页筛选后的合计
+function fSumDraw(list,acc,ft){
+  const el=$("#fSum"); if(!el) return; if(!list){ el.hidden=true; return; }
+  let out=0,inc=0,tin=0,tout=0,adj=0,tr=0;
+  list.forEach(t=>{ const a=Math.abs(t.amount);
+    if(t.type==="expense"){ if(!acc||t.accountId===acc) out+=a; }
+    else if(t.type==="income"){ if(!acc||t.accountId===acc) inc+=a; }
+    else if(t.type==="transfer"){ tr+=a; if(acc){ if(t.toAccountId===acc) tin+=a; if(t.accountId===acc) tout+=a; } }
+    else if(t.type==="adjust"){ if(!acc||t.accountId===acc) adj+=t.amount; } });
+  const an=acc?accById(acc)?.name||"":"", ml=monthLabel(viewMonth), row=(l,v,c)=>`<div class="kv"><span>${l}</span><b class="num ${c||""}">RM ${money(v)}</b></div>`;
+  let h=`<div class="kv" style="margin-bottom:4px"><b>${esc(an||"全部户口")}${ft?" · "+TXT[ft]:""}</b><small style="color:var(--ink2)">${ml} · ${list.length} 笔</small></div>`;
+  if(!acc){
+    if(ft==="expense") h+=row("支出合计",out,"neg");
+    else if(ft==="income") h+=row("收入合计",inc,"pos");
+    else if(ft==="transfer") h+=row("转账合计",tr);
+    else if(ft==="adjust") h+=row("余额调整合计",adj,adj<0?"neg":"pos");
+  } else {
+    const net=inc+tin+adj-out-tout;
+    if(!ft||ft==="income") h+=row("收入",inc,"pos");
+    if(!ft||ft==="expense") h+=row("支出",out,"neg");
+    if((!ft||ft==="transfer")&&(tin||ft)) h+=row("转进来",tin,"pos");
+    if((!ft||ft==="transfer")&&(tout||ft)) h+=row("转出去",tout,"neg");
+    if((!ft||ft==="adjust")&&adj) h+=row("余额调整",adj,adj<0?"neg":"pos");
+    if(!ft||ft==="transfer") h+=`<div class="kv fsnet"><span>相差（这个户口多了 / 少了）</span><b class="num ${net<0?"neg":"pos"}">${net<0?"−":"+"}RM ${money(Math.abs(net))}</b></div>`;
+    else if(!ft) {}
+  }
+  if(!list.length) h+='<p class="hint" style="margin:4px 0 0">这个月没有符合的记录。</p>';
+  el.innerHTML=h; el.hidden=false;
+}
 function renderTx(){
   const fa=$("#fAcc"), cur=histId||fa.value;
   fa.innerHTML='<option value="">全部户口</option>'+meta.accounts.filter(a=>!a.hidden||a.id===cur).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
@@ -1637,6 +1668,7 @@ function renderTx(){
     $("#qInfo").innerHTML=`<div class="monthbar" style="margin:0 0 6px"><h2 style="margin:0">${esc(acc?acc.name:"")}</h2><span style="display:flex;gap:6px"><button class="btn small pri" data-accedit="${histId}">✏️ 改余额</button><button class="btn small" data-hist-back>‹ 回户口</button></span></div><div class="kv"><span>现在余额</span><b class="num ${bal<0?"neg":""}">RM ${money(bal)}</b></div><div class="kv"><span>全部记录</span><b>${list.length} 笔</b></div>${list.length>500?'<p class="hint" style="margin:4px 0 0">只显示最新 500 笔。</p>':""}`;
     list=list.slice(0,500);
   } else list=periodTx(viewMonth).filter(pass).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created));
+  fSumDraw(!searching&&!hist&&!lf&&(fa.value||ft)?list:null,fa.value,ft);
   const hAcc=hist?accById(histId):null;
   if(hist&&hAcc&&(hAcc.type==="recv"||hAcc.type==="payable")){
     const sign=t=>(t.toAccountId===histId?1:-1)*(hAcc.type==="recv"?1:-1); // recv: + = 欠我 ; payable: + = 我欠
