@@ -832,6 +832,31 @@ html[data-skin="color"] #txList .dot.ln,html[data-skin="color"] #recent .dot.ln{
 .pgrid .e{display:grid;place-items:center;height:26px}
 .pgrid button[aria-pressed="true"] .lnic{stroke:var(--bg)}
 
+/* ===== 记一笔：字体轻一点、统一 ===== */
+html[data-skin="color"] button,html[data-skin="color"] input,html[data-skin="color"] select,html[data-skin="color"] textarea{font-family:inherit}
+#txSheet .txhd h3{font-size:20px;font-weight:700}
+#txSheet .seg button{font-weight:500;font-size:14px}
+#txSheet .seg button[aria-pressed="true"]{font-weight:700}
+#txSheet #quick button{font-weight:500;font-size:14px;padding:7px 12px;background:var(--paper);border:1px solid var(--line);box-shadow:none}
+#txSheet #quick button span{font-family:"Inter",sans-serif;font-weight:500;opacity:.55!important}
+#txSheet .field>label,#txSheet .flabel{font-size:13px;font-weight:400;color:var(--ink2)}
+#txSheet .frow{padding:14px 16px;border-radius:16px}
+#txSheet .frow .l{font-size:14px;font-weight:400}
+#txSheet .frow .v,#txSheet #txDate{font-size:15px;font-weight:500!important}
+#txSheet #txDate{flex:1;width:100%;text-align:right;font-family:"Inter","Noto Sans SC",sans-serif}
+#txSheet input:not(.amtin):not([type=checkbox]):not([type=date]){background:var(--paper)!important;border:1px solid var(--line)!important;border-radius:16px;font-size:15px;font-weight:400;padding:13px 16px}
+#txSheet input:not(.amtin):focus{border-color:var(--ink)!important;outline:none}
+#txSheet .amtin{font-weight:600!important;letter-spacing:-.5px}
+#txSheet .amtin::placeholder{color:var(--hair)}
+#txSheet label.check{font-size:14px;font-weight:400}
+#txSheet .btn{font-weight:500}
+#txSheet #txSave{font-weight:600;letter-spacing:2px}
+/* 备注提示 */
+.notesug{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.notesug:empty{display:none}
+.notesug button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:400;cursor:pointer}
+.notesug button small{color:var(--ink2);margin-left:4px;font-family:"Inter",sans-serif}
+
 </style>
 </head>
 <body>
@@ -3508,6 +3533,24 @@ if("serviceWorker" in navigator&&location.protocol==="https:") navigator.service
   }
   new MutationObserver(()=>{ if(!busy) build(); }).observe(box,{childList:true});
   build();
+})();
+// ===== 备注：以前写过的跳出来给你选 =====
+(function(){
+  const inp=document.getElementById("txNote"); if(!inp) return;
+  const box=document.createElement("div"); box.className="notesug"; inp.after(box);
+  const clean=s=>(s||"").replace(/\s*\(\d+\/\d+\)$/,"").trim();
+  function list(){
+    const q=inp.value.trim().toLowerCase(), type=txState.type, cat=txState.cat, m={};
+    allTx().forEach(t=>{ if(t.type!==type) return; const n=clean(t.note); if(!n||n.length>40) return; const k=n.toLowerCase();
+      const o=m[k]||(m[k]={n:n,c:0,same:0,amt:t.amount,d:""}); o.c++; if(t.category===cat) o.same++; if(t.date>=o.d){o.d=t.date;o.amt=t.amount;} });
+    return Object.values(m).filter(o=>!q||o.n.toLowerCase().includes(q)).filter(o=>o.n.toLowerCase()!==q)
+      .sort((a,b)=>(b.same>0)-(a.same>0)||b.c-a.c||(b.d>a.d?1:-1)).slice(0,8);
+  }
+  function draw(){ const L=list(); box.innerHTML=L.map((o,i)=>`<button type="button" data-ns="${i}">${esc(o.n)}</button>`).join(""); box._l=L; }
+  inp.addEventListener("focus",draw); inp.addEventListener("input",draw);
+  inp.addEventListener("blur",()=>setTimeout(()=>{ if(document.activeElement!==inp) box.innerHTML=""; },200));
+  box.addEventListener("pointerdown",e=>e.preventDefault());
+  box.addEventListener("click",e=>{ const b=e.target.closest("[data-ns]"); if(!b) return; inp.value=box._l[+b.dataset.ns].n; box.innerHTML=""; inp.blur(); });
 })();
 
 })();
