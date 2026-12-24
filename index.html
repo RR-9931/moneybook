@@ -6,12 +6,12 @@
 <title>我的钱簿</title>
 <link rel="manifest" href="manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.5/dist/umd/supabase.js"></script>
-<meta name="theme-color" content="#7C6CF2">
+<meta name="theme-color" content="#F6F4EF">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg:#E9EFEA; --paper:#F7FAF7; --ink:#18261F; --ink2:#4E6158; --line:#C9D6CD;
@@ -667,6 +667,93 @@ html .yc>summary::before,html .yc>summary::after{display:none!important;content:
 .fnofix{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);margin:2px 2px 10px;cursor:pointer}.fnofix input{width:18px;height:18px;accent-color:var(--brand,#7C6CF2)}
 .fsx{margin:6px 0 0;font-size:13px;color:var(--ink2);font-weight:600}
 .fsum{border-left:5px solid var(--brand,#7C6CF2)!important;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both}.fsum .kv{padding:3px 0}.fsnet{border-top:1px dashed var(--line);margin-top:4px;padding-top:7px!important}.fsnet span{font-weight:700}
+/* ================= 米白 + 墨黑（2026-12 改版）================= */
+:root[data-skin="color"]{--bg:#F6F4EF;--paper:#FFFFFF;--ink:#1C1B19;--ink2:#5E5A52;--line:#E4DFD3;--soft:#EDE8DD;--hair:#DDD6C7;--seal:#B3261E;--neg:#B3261E;--pos:#1F7A44;--jade:#1F7A44;--gold:#9A6B12;--sky:#3D6E9C;--plum:#6B4E8A;--brand:#1C1B19;--brand2:#1C1B19;--shade:rgba(28,27,25,.07);--r:20px;color-scheme:light}
+:root[data-skin="color"][data-theme="dark"]{--bg:#141312;--paper:#1E1D1B;--ink:#F2EFE8;--ink2:#A8A296;--line:#2E2C28;--soft:#252320;--hair:#36332E;--seal:#F2B8B5;--neg:#F2B8B5;--pos:#8FD8A8;--jade:#8FD8A8;--gold:#E8C27A;--sky:#9DB4E8;--plum:#C7B2E8;--brand:#F2EFE8;--brand2:#F2EFE8;--shade:rgba(0,0,0,.4);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-skin="color"]:not([data-theme="light"]){--bg:#141312;--paper:#1E1D1B;--ink:#F2EFE8;--ink2:#A8A296;--line:#2E2C28;--soft:#252320;--hair:#36332E;--seal:#F2B8B5;--neg:#F2B8B5;--pos:#8FD8A8;--jade:#8FD8A8;--gold:#E8C27A;--sky:#9DB4E8;--plum:#C7B2E8;--brand:#F2EFE8;--brand2:#F2EFE8;--shade:rgba(0,0,0,.4);color-scheme:dark}}
+html[data-skin="color"] body{font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0}
+html[data-skin="color"] .num,html[data-skin="color"] .big,html[data-skin="color"] .amtin,html[data-skin="color"] .tile .ts,html[data-skin="color"] .amt{font-family:"Inter","Noto Sans SC",system-ui,sans-serif}
+html[data-skin="color"] h2{font-size:17px;font-weight:700}
+html[data-skin="color"] .wrap{padding:12px 16px calc(120px + env(safe-area-inset-bottom,0px))}
+
+/* 黑色大卡：里面的颜色自己一套 */
+html[data-skin="color"] .hero,html[data-skin="color"] #monthCard,html[data-skin="color"] #rtCard{--paper:#1C1B19;--ink:#F6F4EF;--ink2:#C9C4B8;--line:#3A3833;--soft:#2A2825;--bg:#2A2825;--pos:#8FD8A8;--jade:#8FD8A8;--neg:#F2B8B5;--seal:#F2B8B5;--brand:#F6F4EF;background:#1C1B19!important;color:#F6F4EF;border-radius:24px!important;box-shadow:none!important;border:0!important}
+:root[data-theme="dark"] .hero,:root[data-theme="dark"] #monthCard,:root[data-theme="dark"] #rtCard{background:#0C0B0A!important;border:1px solid #2E2C28!important}
+html[data-skin="color"] .hero{padding:20px!important}
+html[data-skin="color"] .hero::before,html[data-skin="color"] .hero::after{display:none}
+html[data-skin="color"] .hero .lbl{color:#C9C4B8;font-size:13px}
+html[data-skin="color"] .hero .big{font-weight:700;font-size:clamp(34px,10vw,46px);letter-spacing:-1px;color:#F6F4EF}
+html[data-skin="color"] .hero .big small{color:#C9C4B8}
+html[data-skin="color"] .hand{background:none!important;border:0!important;border-top:1px solid #3A3833!important;border-radius:0!important;padding:12px 0 0!important;backdrop-filter:none}
+html[data-skin="color"] .hand span{color:#C9C4B8} html[data-skin="color"] .hand b{color:#F6F4EF;font-size:20px;font-weight:600}
+html .hero .themebtn{background:#2A2825!important}
+
+/* 卡片：白底细边，没有阴影 */
+html[data-skin="color"] .card,html[data-skin="color"] .list,html[data-skin="color"] .sum3 div,html[data-skin="color"] .cgroup,html[data-skin="color"] .letter,html[data-skin="color"] .yc{background:var(--paper);border:1px solid var(--line);box-shadow:none}
+html[data-skin="color"] .alert{box-shadow:inset 4px 0 0 var(--neg)}
+
+/* 图标格：黏在一起，线条分开 */
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;background:var(--soft);border-radius:20px;overflow:hidden;margin:12px 0!important}
+.tile{background:transparent!important;border-radius:0!important;box-shadow:1px 0 0 var(--hair),0 1px 0 var(--hair)!important;align-items:center!important;text-align:center;justify-content:center;gap:3px!important;padding:14px 6px!important;min-height:108px!important;animation:fadeIn .35s ease both!important}
+.tile::after{display:none!important}
+.tile:active{transform:none!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important}
+.tile .ti{width:26px!important;height:26px!important;background:none!important;box-shadow:none!important;margin:0 0 2px!important;border-radius:0!important;font-size:20px}
+.tile .ti svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile.tap .ti{animation:none!important}
+.tile b{font-size:13px!important;font-weight:500!important;color:var(--ink)}
+.tile .ts{font-size:15px!important;font-weight:700!important;color:var(--ink)!important;white-space:normal!important;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile .tbar{margin:4px auto 0}
+:root[data-theme="dark"] .tile{--tc:transparent!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tile{--tc:transparent!important}}
+
+/* 下面导航 + 中间的黑色 ＋ */
+html[data-skin="color"] .tabs{background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--line);box-shadow:none}
+.tabs .in{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 8px;height:72px}
+html[data-skin="color"] .tabs button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0!important;font-size:12px;color:var(--ink2);border-radius:16px;box-shadow:none!important}
+html[data-skin="color"] .tabs button::before{content:none!important}
+html[data-skin="color"] .tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;background:var(--soft)}
+.tabs .ni{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-skin="color"] .fab{left:50%;right:auto;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:58px;height:58px;padding:0;border-radius:20px;background:var(--ink);display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(28,27,25,.6);animation:none}
+html[data-skin="color"] .fab svg{width:26px;height:26px;fill:none;stroke:var(--bg);stroke-width:2.6;stroke-linecap:round}
+html[data-skin="color"] .fab:active{transform:translateX(-50%) scale(.92)}
+body.pg-on .fab{transform:translateX(-50%) scale(.6)!important}
+
+/* 按钮、选项 */
+html[data-skin="color"] .btn{background:var(--soft);color:var(--ink);box-shadow:none}
+html[data-skin="color"] .btn.pri{background:var(--ink);color:var(--bg);box-shadow:none}
+html[data-skin="color"] .seg{background:var(--soft)}
+html[data-skin="color"] .seg button[aria-pressed="true"],html[data-skin="color"] .minitabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+html[data-skin="color"] .chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+html[data-skin="color"] .mnav button,html[data-skin="color"] .pgback,html[data-skin="color"] .syncbtn{background:var(--paper);border:1px solid var(--line);box-shadow:none}
+html[data-skin="color"] .tag{background:var(--soft);color:var(--ink2)}
+html[data-skin="color"] .empty::before{content:none}
+html[data-skin="color"] .bar i{animation-duration:.5s}
+html[data-skin="color"] #accList>.row{border:1px solid var(--line)!important;box-shadow:none}
+.rthd{display:flex;align-items:center;gap:10px;margin:8px 0 12px}.rthd h2{margin:0!important}
+
+/* 记一笔：整页 */
+html[data-skin="color"] #txSheet{top:0;bottom:0;max-height:none;height:100%;border-radius:0;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%)}
+html[data-skin="color"] #txSheet.open{transform:none}
+html[data-skin="color"] #txSheet::before{display:none}
+#txSheet .txhd{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#txSheet .txhd h3{margin:0}
+#txSheet .amtin{border:0!important;border-bottom:2px solid var(--ink)!important;background:none!important;border-radius:0!important;font-size:40px!important;font-weight:700;padding:6px 2px!important}
+#txSheet .frow{background:var(--paper)!important;border:1px solid var(--line)!important}
+#txSheet>.btnrow:last-child{position:sticky;bottom:0;margin:auto -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+#txSheet>.btnrow:last-child #txSave{flex:1;min-height:50px;font-size:16px;border-radius:16px}
+#txSheet>.btnrow:last-child [data-close]{display:none}
+
+/* 选分类 / 户口：一样的线条格 */
+html[data-skin="color"] #pick{background:var(--bg)}
+html[data-skin="color"] .pgrid{gap:0;background:var(--soft);border-radius:18px;overflow:hidden}
+html[data-skin="color"] .pgrid button{background:transparent!important;border-radius:0!important;box-shadow:1px 0 0 var(--hair),0 1px 0 var(--hair)!important;min-height:76px;font-weight:500;animation:none!important}
+html[data-skin="color"] .pgrid button[aria-pressed="true"]{background:var(--ink)!important;color:var(--bg)!important}
+html[data-skin="color"] .ckeys .cop{background:var(--soft);color:var(--ink)}
+html[data-skin="color"] .ckeys .cok{background:var(--ink);color:var(--bg)}
+html[data-skin="color"] input[data-calc].calcon{outline:2px solid var(--ink)}
+html[data-skin="color"] .tabs button[hidden]{display:none!important}
+#txSheet>.btnrow:last-child>span{display:none}
+
 </style>
 </head>
 <body>
@@ -691,9 +778,9 @@ html .yc>summary::before,html .yc>summary::after{display:none!important;content:
       <div class="mnav"><button aria-label="上个月" data-mnav="-1">‹</button><span class="mLabel"></span><button aria-label="下个月" data-mnav="1">›</button></div>
     </div>
     <button class="card mcard" id="homeMonth" data-goto-bud></button>
-    <button type="button" class="card goalcard" id="goalCard" data-pg="pg-goal"></button>
+    <button type="button" class="card goalcard" id="goalCard" data-pg="pg-goal" hidden></button>
     <div class="tiles">
-      <button type="button" class="tile" data-pg="pg-cat"><i class="ti">🍜</i><b>花在哪里</b><small class="ts" id="ts-cat"></small></button><button type="button" class="tile" data-pg="pg-comp"><i class="ti">🧩</i><b>资产分布</b><small class="ts" id="ts-comp"></small></button><button type="button" class="tile" data-pg="pg-nw"><i class="ti">📈</i><b>净资产走势</b><small class="ts" id="ts-nw"></small></button><button type="button" class="tile" data-pg="pg-recent"><i class="ti">🧾</i><b>最近记录</b><small class="ts" id="ts-recent"></small></button>
+      <button type="button" class="tile" data-pg="pg-cat"><i class="ti">🍜</i><b>花在哪里</b><small class="ts" id="ts-cat"></small></button><button type="button" class="tile" data-pg="pg-comp"><i class="ti">🧩</i><b>资产分布</b><small class="ts" id="ts-comp"></small></button><button type="button" class="tile" data-pg="pg-nw"><i class="ti">📈</i><b>净资产走势</b><small class="ts" id="ts-nw"></small></button><button type="button" class="tile" data-pg="pg-recent"><i class="ti">🧾</i><b>最近记录</b><small class="ts" id="ts-recent"></small></button><button type="button" class="tile" data-pg="pg-goal"><i class="ti"></i><b>存款目标</b><small class="ts" id="ts-goal"></small></button><button type="button" class="tile" data-gotab="epf"><i class="ti"></i><b>退休</b><small class="ts" id="ts-rt"></small></button>
     </div>
 
   </section>
@@ -745,7 +832,7 @@ html .yc>summary::before,html .yc>summary::after{display:none!important;content:
 
   <!-- EPF -->
   <section id="v-epf" hidden>
-    <h2>🏖️ 退休预报</h2>
+    <div class="rthd"><button type="button" class="pgback" data-gotab="home" aria-label="返回总览">‹</button><h2>退休</h2></div>
     <div class="card" id="rtCard"></div>
     <div class="tiles">
       <button type="button" class="tile" data-pg="pg-asset"><i class="ti">📊</i><b>资产变化</b><small class="ts" id="ts-asset"></small></button><button type="button" class="tile" data-pg="pg-income"><i class="ti">💼</i><b>收入</b><small class="ts" id="ts-income"></small></button><button type="button" class="tile" data-pg="pg-plan"><i class="ti">🗓</i><b>人生计划</b><small class="ts" id="ts-plan"></small></button><button type="button" class="tile" data-pg="pg-life"><i class="ti">🧾</i><b>退休生活费</b><small class="ts" id="ts-life"></small></button><button type="button" class="tile" data-pg="pg-ass"><i class="ti">⚙️</i><b>假设</b><small class="ts" id="ts-ass"></small></button>
@@ -816,20 +903,21 @@ html .yc>summary::before,html .yc>summary::after{display:none!important;content:
 <div class="pg" id="pg-s-push" role="dialog" aria-label="通知"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>通知</h2></header><div class="pgbody"><div id="pushBox"></div></div></div>
 <div class="pg" id="pg-s-sync" role="dialog" aria-label="同步"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>同步</h2></header><div class="pgbody"><div class="card" id="syncBox"></div></div></div>
 </div>
-<button class="fab" id="fab">＋ 记一笔</button>
+<button class="fab" id="fab" aria-label="记一笔"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav class="tabs" role="tablist"><div class="in">
-  <button role="tab" data-tab="home" aria-selected="true">总览</button>
-  <button role="tab" data-tab="bud" aria-selected="false">预算</button>
-  <button role="tab" data-tab="tx" aria-selected="false">记录</button>
-  <button role="tab" data-tab="acc" aria-selected="false">户口</button>
-  <button role="tab" data-tab="epf" aria-selected="false">退休</button>
+  <button role="tab" data-tab="home" aria-selected="true"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>总览</span></button>
+  <button role="tab" data-tab="tx" aria-selected="false"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>记录</span></button>
+  <span class="tgap" aria-hidden="true"></span>
+  <button role="tab" data-tab="bud" aria-selected="false"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>预算</span></button>
+  <button role="tab" data-tab="acc" aria-selected="false"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>户口</span></button>
+  <button role="tab" data-tab="epf" aria-selected="false" hidden>退休</button>
 </div></nav>
 
 <div class="scrim" id="scrim"></div>
 
 <!-- 记一笔 -->
 <div class="sheet" id="txSheet" role="dialog" aria-modal="true" aria-labelledby="txTitle">
-  <h3 id="txTitle">记一笔</h3>
+  <div class="txhd"><button type="button" class="pgback" data-close aria-label="关闭">‹</button><h3 id="txTitle">记一笔</h3></div>
   <div class="seg" id="txType">
     <button data-t="expense" aria-pressed="true">支出</button>
     <button data-t="income" aria-pressed="false">收入</button>
@@ -2134,6 +2222,7 @@ function fillTiles(){ try{
   tsSet("ts-inst",`${(meta.installs||[]).length} 项`); tsSet("ts-loan",esc($("#loanSum")?.textContent||"没有")); tsSet("ts-set","备份、分类、EPF");
   tsSet("ts-bk",meta.gas?"自动备份中":"手动"); tsSet("ts-catn",`${meta.categories.expense.length} 个大类`); tsSet("ts-sepf",""); tsSet("ts-ms",`${SD()} 号`);
   const R=meta.retire||{}; tsSet("ts-asset","图 + 每一年"); tsSet("ts-income","薪水怎么涨"); tsSet("ts-plan",`${(R.big||[]).length} 笔大开销 · ${(R.moves||[]).length} 个搬钱`); tsSet("ts-life","每个阶段花多少"); tsSet("ts-ass",`${R.retire||50} 岁退休 · 通胀 ${Math.round((R.infl||0.03)*1000)/10}%`);
+  try{ tsSet("ts-goal",esc($("#goalCard .gpct")?.textContent||"设定")); const rb=$("#rtCard .ring b"); tsSet("ts-rt",esc(rb?rb.textContent:(firstNum("#rtCard")||"看预报"))); }catch(e){}
   const rc=$("#rtCard"), mi=$("#rtMirror"); if(rc&&mi&&mi.innerHTML!==rc.innerHTML) mi.innerHTML=rc.innerHTML;
 }catch(e){} }
 // long hints -> tap ⓘ to read
@@ -3274,6 +3363,43 @@ setTimeout(async()=>{ try{ if(meta.dupWedAsked) return; const dup=meta.budgets.f
   if(!dup||!(meta.retire?.big||[]).some(x=>/结婚|孩子|生/.test(x.name))) return; meta.dupWedAsked=true; saveMeta();
   if(await askConfirm(`「${dup.name}」在预算的全年项目里（${dup.years.join("、")} 年各 RM ${money0(dup.amount)}），退休的「大开销」里也有结婚 / 生孩子，等于算了两次。要删掉预算里的这个吗？`)){ meta.budgets=meta.budgets.filter(b=>b!==dup); saveMeta(); render(); try{ renderRetire(); }catch(e){} toast("已删掉，退休数字更准了"); } }catch(e){} },2500);
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+// ===== 米白 + 墨黑：线条图标 =====
+(function(){
+  const P={
+    cat:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    comp:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 10v10"/>',
+    nw:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+    recent:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    goal:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    rt:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+    sav:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    inc:'<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>',
+    fix:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+    mon:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+    yr:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    ysum:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+    inst:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    loan:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.6 5.2"/>',
+    set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    asset:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    income:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    plan:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3"/>',
+    life:'<path d="M3 11l9-7 9 7M5 10v10h14V10"/>',
+    ass:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    "s-push":'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+    "s-sync":'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>',
+    "s-bk":'<path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6 19z"/>',
+    "s-cat":'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+    "s-epf":'<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6"/>',
+    "s-ms":'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15" r="1.3"/>'
+  };
+  document.querySelectorAll(".tile").forEach(t=>{
+    const k=t.dataset.pg?t.dataset.pg.replace(/^pg-/,""):(t.dataset.gotab==="epf"?"rt":"");
+    const i=t.querySelector(".ti"); if(i&&P[k]) i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+  });
+  document.addEventListener("click",e=>{ const g=e.target.closest("[data-gotab]"); if(!g) return; e.preventDefault(); showTab(g.dataset.gotab); });
+})();
+
 })();
 </script>
 </body>
