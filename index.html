@@ -822,6 +822,10 @@ html[data-skin="color"] .fab:active{transform:translateX(-50%) scale(.88)}
 #rtYears .yev{justify-content:flex-start}
 #rtYears .yc{display:block!important}
 #rtYears:not(.yall) .yc:not(.ysel){display:none!important}
+/* 户口图标：线条、单色 */
+.dot.ln{background:none!important;box-shadow:none!important;color:var(--ink)}
+.dot.ln svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.accgrid .dot.ln{width:30px!important;height:30px!important}
 
 </style>
 </head>
@@ -1853,7 +1857,8 @@ const LGROUPS=[["cashw","现金 & 钱包",["cash","ewallet"]],["bank","银行",[
 const TICON={cash:"💵",bank:"🏦",ewallet:"📱",saving:"🐷",invest:"📈",retire:"🏛️",credit:"💳",loan:"🧾",recv:"🤝",payable:"🙏"};
 const ICONS=["💵","🏦","📱","📲","💳","🐷","📈","🌱","🏛️","👩","🪙","💰","🧾","✈️","🏠","🚗"];
 const COLORS=["#10B981","#D6001C","#0055A5","#0067B1","#F5B700","#005ABB","#6D28D9","#16A34A","#8B5CF6","#0B3B8C","#F97316","#64748B"];
-function accDot(a){const g=TYPES[a.type].group;return `<span class="dot" style="background:${a.color||GROUPS[g].color}">${esc(a.icon||(colorful()?TICON[a.type]:[...a.name][0]||"?"))}</span>`}
+const ACC_LN={cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',bank:'<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6"/>',ewallet:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',credit:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',invest:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',saving:'<path d="M19 9a7 6 0 1 0-1.5 6.5L19 19M5 10l-2-1M12 6V4"/><circle cx="15" cy="10" r=".8"/>',retire:'<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6"/>',loan:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',recv:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.6 5.2"/>',payable:'<circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 3.5-6 7-6s6 2 7 6"/>'};
+function accDot(a){return `<span class="dot ln"><svg viewBox="0 0 24 24" aria-hidden="true">${ACC_LN[a.type]||ACC_LN.bank}</svg></span>`}
 function renderAcc(){
   const b=balances();
   let html="";
