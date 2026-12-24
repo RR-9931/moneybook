@@ -826,6 +826,11 @@ html[data-skin="color"] .fab:active{transform:translateX(-50%) scale(.88)}
 .dot.ln{background:none!important;box-shadow:none!important;color:var(--ink)}
 .dot.ln svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .accgrid .dot.ln{width:30px!important;height:30px!important}
+/* 分类图标：线条、单色 */
+.lnic{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-skin="color"] #txList .dot.ln,html[data-skin="color"] #recent .dot.ln{background:none!important;width:30px!important;height:30px!important}
+.pgrid .e{display:grid;place-items:center;height:26px}
+.pgrid button[aria-pressed="true"] .lnic{stroke:var(--bg)}
 
 </style>
 </head>
@@ -1185,6 +1190,9 @@ function groupify(list,type){
 }
 const GSTYLE={"饮食":["🍜","#F97316"],"交通 / 车":["🚗","#3B82F6"],"住房":["🏠","#14B8A6"],"生活日用":["🛒","#EC4899"],"健康保险":["💊","#EF4444"],"娱乐社交":["🎉","#A855F7"],"学习":["📚","#6366F1"],"家庭":["👨‍👩‍👧","#F43F5E"],"分期":["💳","#0EA5E9"],"其他":["📦","#64748B"],"工作收入":["💼","#10B981"],"投资":["📈","#F59E0B"],"其他收入":["💰","#22C55E"]};
 const GPAL=["#F97316","#3B82F6","#14B8A6","#EC4899","#A855F7","#6366F1","#F59E0B","#22C55E"];
+const CAT_LN={"饮食":'<path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M16 3c-2 2-2 6 0 8v10"/>',"交通 / 车":'<path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3"/>',"住房":'<path d="M3 11l9-7 9 7M5 10v10h14V10"/>',"生活日用":'<path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',"健康保险":'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/><path d="M9 11h6M12 8v6"/>',"娱乐社交":'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".9"/><circle cx="18" cy="13.5" r=".9"/>',"学习":'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',"家庭":'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20c.5-4 2.5-6 5-6s4.5 2 5 6M14 20c.3-3 1.5-4.5 3-4.5s2.7 1.5 3 4.5"/>',"分期":'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',"其他":'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',"工作收入":'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',"投资":'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',"其他收入":'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2 3-2s3 .7 3 2-1.3 1.8-3 2.2-3 1-3 2.3 1.3 2 3 2 3-.6 3-2"/>',_tr:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',_adj:'<path d="M12 3v18M5 7l7-4 7 4M3 13l2-6 2 6a2.8 2.8 0 0 1-4 0zM17 13l2-6 2 6a2.8 2.8 0 0 1-4 0z"/>',_def:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.2"/>'};
+const lnSvg=k=>`<svg class="lnic" viewBox="0 0 24 24" aria-hidden="true">${CAT_LN[k]||CAT_LN._def}</svg>`;
+function txLn(t){ const k=t.type==="transfer"?"_tr":t.type==="adjust"?"_adj":groupOf(t.type,t.category); return `<span class="dot ln">${lnSvg(k)}</span>`; }
 function gStyle(type,cat){const g=groupOf(type,cat);if(GSTYLE[g])return {e:GSTYLE[g][0],c:GSTYLE[g][1],g};let h=0;for(const ch of g)h=(h*31+ch.charCodeAt(0))>>>0;return {e:[...g][0],c:GPAL[h%GPAL.length],g}}
 function colorful(){return true}
 function flatCats(type){return meta.categories[type].flatMap(g=>g.subs)}
@@ -1771,7 +1779,7 @@ function txRow(t){
   else { title="余额调整"; cls=t.amount<0?"neg":"pos"; color="var(--gold)"; ch="调"; }
   if(colorful()){ if(t.type==="expense"||t.type==="income"){const st=gStyle(t.type,t.category);color=st.c;ch=st.e;} else if(t.type==="transfer"){color="#0EA5E9";ch="🔁";} else {color="#F59E0B";ch="⚖️";} }
   const sub=[t.date.slice(5).replace("-","/"), t.type!=="transfer"?(a?.name||"已删除户口"):(t.category&&!t.who?`🔁 ${a?.name||"?"} → ${to?.name||"?"}`:t.category?`🏷 ${t.category}`:""), t.fx?`💱 ${t.fx.c} ${money(t.fx.a)}`:"", t.note||""].filter(Boolean).join("  ");
-  return `<button class="row" data-tx="${t.id}" data-txm="${t.date.slice(0,7)}"><span class="dot" style="background:${color}">${esc(ch)}</span><span class="main"><span class="t" style="display:block">${esc(title)}${t.date>today()?'<span class="future">未到</span>':""}${t.type==="income"&&isEpfIncome(t)?'<span class="tag">EPF</span>':""}${t.photos?.length?'<span class="clip">📎</span>':""}</span><span class="s" style="display:block">${esc(sub)}</span></span><span class="amt num ${cls}">${t.type==="transfer"?money(amt):money(amt,true)}</span></button>`;
+  return `<button class="row" data-tx="${t.id}" data-txm="${t.date.slice(0,7)}">${txLn(t)}<span class="main"><span class="t" style="display:block">${esc(title)}${t.date>today()?'<span class="future">未到</span>':""}${t.type==="income"&&isEpfIncome(t)?'<span class="tag">EPF</span>':""}${t.photos?.length?'<span class="clip">📎</span>':""}</span><span class="s" style="display:block">${esc(sub)}</span></span><span class="amt num ${cls}">${t.type==="transfer"?money(amt):money(amt,true)}</span></button>`;
 }
 var histId=null;
 function openAccHist(id){ histId=id; $("#q").value=""; $("#fType").value=""; showTab("tx"); renderTx(); }
@@ -2509,7 +2517,7 @@ function quickPicks(){
 function drawQuick(){
   const el=$("#quick"); if(txState.editing||txState.type!=="expense"){el.innerHTML="";return}
   const q=quickPicks(); txState.quick=q;
-  el.innerHTML=q.length?`<span class="hint" style="margin:0 4px 0 0;align-self:center">常用</span>`+q.map((o,i)=>`<button type="button" data-q="${i}">${colorful()?gStyle("expense",o.cat).e+" ":""}${esc(o.note||o.cat)} <span style="opacity:.7">${money0(o.amt)}</span></button>`).join(""):"";
+  el.innerHTML=q.length?`<span class="hint" style="margin:0 4px 0 0;align-self:center">常用</span>`+q.map((o,i)=>`<button type="button" data-q="${i}">${esc(o.note||o.cat)} <span style="opacity:.7">${money0(o.amt)}</span></button>`).join(""):"";
 }
 $("#quick").onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;const o=txState.quick[+b.dataset.q];
   txState.cat=o.cat; drawTxCats(); $("#txAcc").value=o.acc; drawRows(); $("#txNote").value=o.note; $("#txAmt").value=o.amt.toFixed(2); const a=$("#txAmt"); if(TOUCH) openCalc(a); else { a.focus(); a.select(); } instPreview();};
@@ -2593,7 +2601,7 @@ function drawRows(){
   $("#accRowV").textContent=a?`${accEmoji(a)} ${a.name}`:"选择";
   $("#toRowV").textContent=b?`${accEmoji(b)} ${b.name}`:"选择";
   const t=catT(), c=txState.cat; $("#catRowLbl").textContent=txState.type==="transfer"?"用途（可不选）":"分类";
-  $("#catRowV").textContent=c?`${colorful()&&GSTYLE[groupOf(t,c)]?GSTYLE[groupOf(t,c)][0]+" ":""}${groupOf(t,c)} › ${c}`:(txState.type==="transfer"?"不选":"选择");
+  $("#catRowV").textContent=c?`${groupOf(t,c)} › ${c}`:(txState.type==="transfer"?"不选":"选择");
 }
 function pickClose(){ const wasFix=pk?.kind==="fixacc"&&!pk.done; $("#pick").hidden=true; pk=null; if(wasFix) render(); }
 function catDone(){ const chain=pk?.chain; pickClose(); if(chain) setTimeout(()=>pickAcc("txAcc"),120); }
@@ -2607,7 +2615,7 @@ function pickCat(gName,chain){
   const t=catT(), groups=meta.categories[t].filter(g=>g.subs.length), cur=txState.cat, tr=txState.type==="transfer";
   const g=gName?groups.find(x=>x.name===gName):(cur?groups.find(x=>x.subs.includes(cur)):null);
   pk={kind:"cat",g:g?.name||null,chain:chain??pk?.chain??false}; $("#pkTitle").textContent=tr?"用途（可不选）":"分类"; $("#pkDef").hidden=true;
-  $("#pkBody").innerHTML=`<div class="pgrid">${tr?`<button type="button" data-pnone aria-pressed="${!cur}"><span class="e">✖️</span>不选</button>`:""}${groups.map(x=>`<button type="button" data-pg="${esc(x.name)}" aria-pressed="${x===g}"><span class="e">${GSTYLE[x.name]?GSTYLE[x.name][0]:"📁"}</span>${esc(x.name)}</button>`).join("")}</div>
+  $("#pkBody").innerHTML=`<div class="pgrid">${tr?`<button type="button" data-pnone aria-pressed="${!cur}"><span class="e">✖️</span>不选</button>`:""}${groups.map(x=>`<button type="button" data-pg="${esc(x.name)}" aria-pressed="${x===g}"><span class="e">${lnSvg(x.name)}</span>${esc(x.name)}</button>`).join("")}</div>
     ${g?`<div class="pksub"><div class="hint" style="margin:0 0 8px">${esc(g.name)}</div><div class="pgrid">${g.subs.map(c=>`<button type="button" data-pc="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join("")}</div></div>`:""}`;
   $("#pick").hidden=false;
   if(g) setTimeout(()=>$("#pkBody .pksub")?.scrollIntoView({block:"nearest"}),30);
