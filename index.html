@@ -754,6 +754,43 @@ html[data-skin="color"] input[data-calc].calcon{outline:2px solid var(--ink)}
 html[data-skin="color"] .tabs button[hidden]{display:none!important}
 #txSheet>.btnrow:last-child>span{display:none}
 
+/* ===== v2：户口格、记录、按下去弹一下 ===== */
+#accList{display:block!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+#accList .grouphead{padding:14px 4px 8px;background:none}
+.accgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--soft);border-radius:20px;overflow:hidden}
+.accgrid>.row{position:relative;flex-direction:column;align-items:center!important;justify-content:center;text-align:center;gap:4px!important;border:0!important;background:transparent!important;border-radius:0!important;box-shadow:1px 0 0 var(--hair),0 1px 0 var(--hair)!important;padding:16px 8px!important;min-height:118px;animation:fadeIn .35s ease both}
+.accgrid>.row .main{width:100%;text-align:center}
+.accgrid>.row .t{font-size:14px;font-weight:500}
+.accgrid>.row .amt{font-size:18px!important;padding:0!important;margin:0!important;text-decoration:none!important;font-family:"Inter","Noto Sans SC",sans-serif}
+.accgrid .dot{width:34px!important;height:34px!important;border-radius:10px!important;font-size:17px!important;box-shadow:none!important}
+.accgrid .accpen{top:8px;right:8px;width:30px;height:30px;background:none!important;opacity:.55}
+.accpen svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.accgrid .mv{margin:4px auto 0}
+
+/* 记录：总数变黑卡，列表图标变淡 */
+html[data-skin="color"] #fSum{--paper:#1C1B19;--ink:#F6F4EF;--ink2:#C9C4B8;--line:#3A3833;--pos:#8FD8A8;--neg:#F2B8B5;--jade:#8FD8A8;--seal:#F2B8B5;background:#1C1B19!important;color:#F6F4EF;border:0!important;border-radius:24px!important;box-shadow:none!important}
+html[data-skin="color"] #txList .dot,html[data-skin="color"] #recent .dot,html[data-skin="color"] #loanList .dot,html[data-skin="color"] #instList .dot{background:var(--soft)!important;border-radius:12px!important;box-shadow:none!important;width:40px!important;height:40px!important}
+html[data-skin="color"] #txList .row .amt{font-family:"Inter","Noto Sans SC",sans-serif}
+html[data-skin="color"] .filter select{background:var(--paper)!important;border:1px solid var(--line)!important}
+html[data-skin="color"] .search input{background:var(--paper)!important;border:1px solid var(--line)!important}
+.fnofix{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:0 2px 10px}
+.fnofix input{accent-color:var(--ink);width:18px;height:18px}
+
+/* 分页里的月份 */
+.pghd h2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pghd .pgm span{min-width:78px;font-size:14px}
+.pghd .pgm button{width:34px;height:34px}
+
+/* 不要蓝框，按下去弹一下 */
+*{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+@media (hover:none){:focus,:focus-visible{outline:none!important}}
+html[data-skin="color"] button,html[data-skin="color"] .row,html[data-skin="color"] .tile,html[data-skin="color"] .frow,html[data-skin="color"] label.check{transition:transform .45s cubic-bezier(.34,1.9,.5,1),background-color .2s}
+html[data-skin="color"] button:active,html[data-skin="color"] .row:active,html[data-skin="color"] .frow:active{transform:scale(.94);transition:transform .08s ease-out}
+.tile:active,.accgrid>.row:active{transform:scale(.93)!important;transition:transform .08s ease-out!important}
+html[data-skin="color"] .fab:active{transform:translateX(-50%) scale(.88)}
+.pghd h2{margin:0!important}
+
 </style>
 </head>
 <body>
@@ -851,16 +888,16 @@ html[data-skin="color"] .tabs button[hidden]{display:none!important}
     <div id="instMini"></div>
 </div></div>
 <div class="pg" id="pg-nw" role="dialog" aria-label="净资产走势"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>净资产走势</h2></header><div class="pgbody">    <div class="card" id="nwCard" style="margin-top:14px"></div></div></div>
-<div class="pg" id="pg-recent" role="dialog" aria-label="最近记录"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>最近记录</h2></header><div class="pgbody"><div class="list" id="recent"></div></div></div>
-<div class="pg" id="pg-sav" role="dialog" aria-label="存款进度"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>存款进度</h2></header><div class="pgbody">    <div class="card" id="savTrack"></div>
+<div class="pg" id="pg-recent" role="dialog" aria-label="最近记录"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>最近记录</h2><div class="mnav pgm"><button aria-label="上个月" data-mnav="-1">‹</button><span class="mLabel"></span><button aria-label="下个月" data-mnav="1">›</button></div></header><div class="pgbody"><div class="list" id="recent"></div></div></div>
+<div class="pg" id="pg-sav" role="dialog" aria-label="存款进度"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>存款进度</h2><div class="mnav pgm"><button aria-label="上个月" data-mnav="-1">‹</button><span class="mLabel"></span><button aria-label="下个月" data-mnav="1">›</button></div></header><div class="pgbody">    <div class="card" id="savTrack"></div>
 </div></div>
-<div class="pg" id="pg-inc" role="dialog" aria-label="收入"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>收入</h2></header><div class="pgbody">    <div class="monthbar" style="margin-bottom:8px"><h2>本月收入 <button class="addmini" data-addbud="income" aria-label="新增收入">＋</button></h2><span id="incSum" style="color:var(--ink2)"></span></div>
+<div class="pg" id="pg-inc" role="dialog" aria-label="收入"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>收入</h2><div class="mnav pgm"><button aria-label="上个月" data-mnav="-1">‹</button><span class="mLabel"></span><button aria-label="下个月" data-mnav="1">›</button></div></header><div class="pgbody">    <div class="monthbar" style="margin-bottom:8px"><h2>本月收入 <button class="addmini" data-addbud="income" aria-label="新增收入">＋</button></h2><span id="incSum" style="color:var(--ink2)"></span></div>
     <div class="list" id="incList"></div>
 </div></div>
-<div class="pg" id="pg-fix" role="dialog" aria-label="固定开销"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>固定开销</h2></header><div class="pgbody">    <div class="monthbar" style="margin-bottom:8px"><h2>固定开销 <button class="addmini" data-addbud="fixed" aria-label="新增固定开销">＋</button></h2><span class="num" id="fixSum" style="color:var(--ink2)"></span></div>
+<div class="pg" id="pg-fix" role="dialog" aria-label="固定开销"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>固定开销</h2><div class="mnav pgm"><button aria-label="上个月" data-mnav="-1">‹</button><span class="mLabel"></span><button aria-label="下个月" data-mnav="1">›</button></div></header><div class="pgbody">    <div class="monthbar" style="margin-bottom:8px"><h2>固定开销 <button class="addmini" data-addbud="fixed" aria-label="新增固定开销">＋</button></h2><span class="num" id="fixSum" style="color:var(--ink2)"></span></div>
     <div class="list" id="fixList"></div>
 </div></div>
-<div class="pg" id="pg-mon" role="dialog" aria-label="每月项目"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>每月项目</h2></header><div class="pgbody">    <h2>每月项目 <button class="addmini" data-addbud="pct" aria-label="新增每月项目">＋</button></h2>
+<div class="pg" id="pg-mon" role="dialog" aria-label="每月项目"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>每月项目</h2><div class="mnav pgm"><button aria-label="上个月" data-mnav="-1">‹</button><span class="mLabel"></span><button aria-label="下个月" data-mnav="1">›</button></div></header><div class="pgbody">    <h2>每月项目 <button class="addmini" data-addbud="pct" aria-label="新增每月项目">＋</button></h2>
     <div class="list" id="budMonth"></div>
 </div></div>
 <div class="pg" id="pg-yr" role="dialog" aria-label="全年项目"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>全年项目</h2></header><div class="pgbody">    <div class="monthbar" style="margin-bottom:8px"><h2><span id="budYearTitle">全年项目</span> <button class="addmini" data-addbud="year" aria-label="新增全年项目">＋</button></h2><select id="budYearSel" class="ysel" aria-label="选择年份"></select></div>
@@ -906,9 +943,9 @@ html[data-skin="color"] .tabs button[hidden]{display:none!important}
 <button class="fab" id="fab" aria-label="记一笔"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav class="tabs" role="tablist"><div class="in">
   <button role="tab" data-tab="home" aria-selected="true"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>总览</span></button>
-  <button role="tab" data-tab="tx" aria-selected="false"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>记录</span></button>
-  <span class="tgap" aria-hidden="true"></span>
   <button role="tab" data-tab="bud" aria-selected="false"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>预算</span></button>
+  <span class="tgap" aria-hidden="true"></span>
+  <button role="tab" data-tab="tx" aria-selected="false"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>记录</span></button>
   <button role="tab" data-tab="acc" aria-selected="false"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>户口</span></button>
   <button role="tab" data-tab="epf" aria-selected="false" hidden>退休</button>
 </div></nav>
@@ -1790,11 +1827,11 @@ function renderAcc(){
   let html="";
   const pendAll=pendingInst();
   const row=a=>{ if(reorder==="acc") return `<div class="row">${accDot(a)}<span class="main"><span class="t" style="display:block">${esc(a.name)}</span></span><span class="mv"><button data-mv="acc" data-id="${a.id}" data-d="-1" aria-label="上移">▲</button><button data-mv="acc" data-id="${a.id}" data-d="1" aria-label="下移">▼</button></span></div>`;
-    return `<button class="row" data-acc="${a.id}"><span class="accpen" role="button" data-accedit="${a.id}" aria-label="改余额">✏️</span>${accDot(a)}<span class="main"><span class="t" style="display:block">${esc(a.name)}</span>${(()=>{const x=[pendAll.per[a.id]?"未到期分期 "+money(pendAll.per[a.id]):"",a.excludeNet?"不计入净资产":""].filter(Boolean).join(" · ");return x?`<span class="s" style="display:block">${x}</span>`:""})()}</span><span class="amt num ${b[a.id]<0?"neg":""}">${money(b[a.id])}</span></button>`};
+    return `<button class="row" data-acc="${a.id}"><span class="accpen" role="button" data-accedit="${a.id}" aria-label="改余额"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span>${accDot(a)}<span class="main"><span class="t" style="display:block">${esc(a.name)}</span>${(()=>{const x=[pendAll.per[a.id]?"未到期分期 "+money(pendAll.per[a.id]):"",a.excludeNet?"不计入净资产":""].filter(Boolean).join(" · ");return x?`<span class="s" style="display:block">${x}</span>`:""})()}</span><span class="amt num ${b[a.id]<0?"neg":""}">${money(b[a.id])}</span></button>`};
   LGROUPS.forEach(([k,label,types])=>{
     const accs=meta.accounts.filter(a=>!a.hidden&&types.includes(a.type)); if(!accs.length) return;
     const tot=accs.reduce((s,a)=>s+b[a.id],0);
-    html+=`<div class="grouphead"><span>${label}</span><span class="num">${money(tot)}</span></div>`+accs.map(row).join("");
+    html+=`<div class="grouphead"><span>${label}</span><span class="num">${money(tot)}</span></div><div class="accgrid">`+accs.map(row).join("")+`</div>`;
   });
   const hid=meta.accounts.filter(a=>a.hidden);
   $("#accList").innerHTML=html||'<div class="empty">还没有户口。</div>';
