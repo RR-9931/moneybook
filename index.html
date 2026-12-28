@@ -668,6 +668,10 @@ html .yc>summary::before,html .yc>summary::after{display:none!important;content:
 @media (prefers-reduced-motion:reduce){.gbar>i,.gcol i,.ycol i,.ytk i,.yhero,.gpig.happy{animation:none!important}}
 .fnofix{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);margin:2px 2px 10px;cursor:pointer}.fnofix input{width:18px;height:18px;accent-color:var(--brand,#7C6CF2)}
 .fsx{margin:6px 0 0;font-size:13px;color:var(--ink2);font-weight:600}
+.qscope{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:12px;padding:4px}
+.qscope button{border:0;background:none;border-radius:9px;padding:9px 4px;font:inherit;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}
+.qscope button[aria-pressed="true"]{background:var(--paper,#fff);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.fsq{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:4px}
 .fsum{border-left:5px solid var(--brand,#7C6CF2)!important;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both}.fsum .kv{padding:3px 0}.fsnet{border-top:1px dashed var(--line);margin-top:4px;padding-top:7px!important}.fsnet span{font-weight:700}
 /* ================= 米白 + 墨黑（2026-12 改版）================= */
 :root[data-skin="color"]{--bg:#F6F4EF;--paper:#FFFFFF;--ink:#1C1B19;--ink2:#5E5A52;--line:#E4DFD3;--soft:#EDE8DD;--hair:#DDD6C7;--seal:#B3261E;--neg:#B3261E;--pos:#1F7A44;--jade:#1F7A44;--gold:#9A6B12;--sky:#3D6E9C;--plum:#6B4E8A;--brand:#1C1B19;--brand2:#1C1B19;--shade:rgba(28,27,25,.07);--r:20px;color-scheme:light}
@@ -1816,7 +1820,8 @@ function txRow(t){
 var histId=null;
 function openAccHist(id){ histId=id; $("#q").value=""; $("#fType").value=""; showTab("tx"); renderTx(); }
 // 记录页筛选后的合计
-function fSumDraw(list,acc,ft,fixOut){
+function fSumDraw(list,acc,ft,fixOut,opt){
+  opt=opt||{};
   const el=$("#fSum"); if(!el) return; if(!list){ el.hidden=true; return; }
   let out=0,inc=0,tin=0,tout=0,adj=0,tr=0;
   list.forEach(t=>{ const a=Math.abs(t.amount);
@@ -1825,9 +1830,9 @@ function fSumDraw(list,acc,ft,fixOut){
     else if(t.type==="transfer"){ tr+=a; if(acc){ if(t.toAccountId===acc) tin+=a; if(t.accountId===acc) tout+=a; } }
     else if(t.type==="adjust"){ if(!acc||t.accountId===acc) adj+=t.amount; } });
   const an=acc?accById(acc)?.name||"":"", ml=monthLabel(viewMonth), row=(l,v,c)=>`<div class="kv"><span>${l}</span><b class="num ${c||""}">RM ${money(v)}</b></div>`;
-  let h=`<div class="kv" style="margin-bottom:4px"><b>${esc(an||"全部户口")}${ft?" · "+TXT[ft]:""}</b><small style="color:var(--ink2)">${ml} · ${list.length} 笔</small></div>`;
+  let h=`${opt.q?`<div class="fsq">搜索「${esc(opt.q)}」</div>`:""}<div class="kv" style="margin-bottom:4px"><b>${esc(an||"全部户口")}${ft?" · "+TXT[ft]:""}</b><small style="color:var(--ink2)">${opt.all?"全部月份":ml} · ${list.length} 笔</small></div>`;
   if(!acc){
-    if(!ft){ h+=row("支出",out,"neg"); h+=row("收入",inc,"pos"); }
+    if(!ft){ if(out||!inc) h+=row("支出",out,"neg"); if(inc) h+=row("收入",inc,"pos"); if(tr) h+=row("转账",tr); const net=inc-out; if(inc&&out) h+=`<div class="kv fsnet"><span>相差（收入 − 支出）</span><b class="num ${net<0?"neg":"pos"}">${net<0?"−":"+"}RM ${money(Math.abs(net))}</b></div>`; }
     if(ft==="expense") h+=row("支出合计",out,"neg");
     else if(ft==="income") h+=row("收入合计",inc,"pos");
     else if(ft==="transfer") h+=row("转账合计",tr);
@@ -1840,12 +1845,13 @@ function fSumDraw(list,acc,ft,fixOut){
     if((!ft||ft==="transfer")&&(tout||ft)) h+=row("转出去",tout,"neg");
     if((!ft||ft==="adjust")&&adj) h+=row("余额调整",adj,adj<0?"neg":"pos");
     if(!ft||ft==="transfer") h+=`<div class="kv fsnet"><span>相差（这个户口多了 / 少了）</span><b class="num ${net<0?"neg":"pos"}">${net<0?"−":"+"}RM ${money(Math.abs(net))}</b></div>`;
-    else if(!ft) {}
   }
   if(fixOut&&fixOut.length){ const fo=fixOut.reduce((x,t)=>x+Math.abs(t.amount),0); h+=`<p class="fsx">🚫 已排除固定开销 ${fixOut.length} 笔 · RM ${money(fo)}</p>`; }
-  if(!list.length) h+='<p class="fsx">这个月没有符合的记录。</p>';
+  if(!list.length) h+=`<p class="fsx">${opt.all?"":"这个月"}没有符合的记录。</p>`;
   el.innerHTML=h; el.hidden=false;
 }
+let qScope="month"; try{ if(localStorage.getItem("mb:qscope")==="all") qScope="all"; }catch(e){}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-qscope]"); if(!b) return; qScope=b.dataset.qscope; try{ localStorage.setItem("mb:qscope",qScope); }catch(_){} renderTx(); });
 function renderTx(){
   const fa=$("#fAcc"), cur=histId||fa.value;
   fa.innerHTML='<option value="">全部户口</option>'+meta.accounts.filter(a=>!a.hidden||a.id===cur).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
@@ -1856,7 +1862,7 @@ function renderTx(){
   const pass=t=>pass0(t)&&!(noFix&&isFix(t));
   const searching=q.length>0;
   const hist=!!histId&&fa.value===histId&&!searching, lf=!!lineF&&!searching&&!hist;
-  $("#txMonthbar").hidden=searching||hist||lf; $("#qInfo").hidden=!searching&&!hist&&!lf;
+  $("#txMonthbar").hidden=(searching&&qScope==="all")||hist||lf; $("#qInfo").hidden=!searching&&!hist&&!lf;
   let list;
   if(lf){
     list=txIn("month",lineF.m).filter(t=>pass(t)&&(lineF.group?(t.type==="expense"&&(groupOf("expense",t.category)||t.category)===lineF.group):txKey(t,lineF.m)===lineF.key)).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created));
@@ -1865,10 +1871,11 @@ function renderTx(){
   } else if(searching){
     const toks=q.split(/\s+/);
     const hay=t=>[t.note,t.category,t.category?groupOf(t.type==="income"?"income":"expense",t.category):"",accById(t.accountId)?.name,accById(t.toAccountId)?.name,TXT[t.type],Math.abs(t.amount).toFixed(2),t.date].filter(Boolean).join(" ").toLowerCase();
-    list=allTx().filter(t=>pass(t)&&toks.every(k=>{const n=parseFloat(k.replace(/^rm/,""));if(/^rm?\d+(\.\d+)?$/.test(k)&&!isNaN(n)) return Math.abs(Math.abs(t.amount)-n)<0.005||Math.abs(t.amount).toFixed(2).startsWith(k.replace(/^rm/,""))||hay(t).includes(k); return hay(t).includes(k)}))
-      .sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created));
-    let out=0,inc=0; list.forEach(t=>{if(t.type==="expense")out+=t.amount;if(t.type==="income")inc+=t.amount});
-    $("#qInfo").innerHTML=`<div class="kv"><span>在全部月份找到</span><b>${list.length} 笔</b></div>${out?`<div class="kv"><span>支出合计</span><b class="num neg">RM ${money(out)}</b></div>`:""}${inc?`<div class="kv"><span>收入合计</span><b class="num pos">RM ${money(inc)}</b></div>`:""}${list.length>300?'<p class="hint" style="margin:4px 0 0">只显示最新 300 笔，可以多打几个字缩小范围。</p>':""}`;
+    const match=t=>toks.every(k=>{const n=parseFloat(k.replace(/^rm/,""));if(/^rm?\d+(\.\d+)?$/.test(k)&&!isNaN(n)) return Math.abs(Math.abs(t.amount)-n)<0.005||Math.abs(t.amount).toFixed(2).startsWith(k.replace(/^rm/,""))||hay(t).includes(k); return hay(t).includes(k)});
+    const all=qScope==="all", base=all?allTx():periodTx(viewMonth);
+    list=base.filter(t=>pass(t)&&match(t)).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created));
+    $("#qInfo").innerHTML=`<div class="qscope"><button type="button" data-qscope="month" aria-pressed="${!all}">只看 ${monthLabel(viewMonth)}</button><button type="button" data-qscope="all" aria-pressed="${all}">全部月份</button></div>${list.length>300?'<p class="fsx">只显示最新 300 笔，合计是全部的。</p>':""}`;
+    fSumDraw(list,fa.value,ft,noFix?base.filter(t=>pass0(t)&&isFix(t)&&match(t)):null,{q:$("#q").value.trim(),all});
     list=list.slice(0,300);
   } else if(hist){
     list=allTx().filter(pass).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created));
@@ -1876,7 +1883,7 @@ function renderTx(){
     $("#qInfo").innerHTML=`<div class="monthbar" style="margin:0 0 6px"><h2 style="margin:0">${esc(acc?acc.name:"")}</h2><span style="display:flex;gap:6px"><button class="btn small pri" data-accedit="${histId}">✏️ 改余额</button><button class="btn small" data-hist-back>‹ 回户口</button></span></div><div class="kv"><span>现在余额</span><b class="num ${bal<0?"neg":""}">RM ${money(bal)}</b></div><div class="kv"><span>全部记录</span><b>${list.length} 笔</b></div>${list.length>500?'<p class="hint" style="margin:4px 0 0">只显示最新 500 笔。</p>':""}`;
     list=list.slice(0,500);
   } else list=periodTx(viewMonth).filter(pass).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created));
-  fSumDraw(!searching&&!hist&&!lf&&(fa.value||ft||noFix)?list:null,fa.value,ft,noFix?periodTx(viewMonth).filter(t=>pass0(t)&&isFix(t)):null);
+  if(!searching) fSumDraw(!hist&&!lf&&(fa.value||ft||noFix)?list:null,fa.value,ft,noFix?periodTx(viewMonth).filter(t=>pass0(t)&&isFix(t)):null);
   const hAcc=hist?accById(histId):null;
   if(hist&&hAcc&&(hAcc.type==="recv"||hAcc.type==="payable")){
     const sign=t=>(t.toAccountId===histId?1:-1)*(hAcc.type==="recv"?1:-1); // recv: + = 欠我 ; payable: + = 我欠
