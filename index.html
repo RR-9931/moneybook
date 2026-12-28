@@ -524,6 +524,8 @@ path.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:drawLine 1.1s cubic-b
 .gasol li{margin-bottom:8px}
 .gasset .addline input{flex:1;min-width:0}
 /* ===== card redesign ===== */
+.kbbar{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:13px 16px;margin:10px 0;background:var(--paper);color:var(--ink);font:inherit;font-weight:600}.kbbar[hidden]{display:none}
+.kbrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:10px 0;min-height:0;border-bottom:1px solid var(--line)}.kbrow:last-child{border-bottom:0}.kbrow span{flex:1;min-width:0}.kbrow small{display:block;color:var(--ink2)}.kbrow small.neg{color:var(--seal)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:0;border-radius:24px;padding:16px 14px 14px;min-height:112px;
   background:var(--tc,#EFEAFF);color:var(--ink);cursor:pointer;overflow:hidden;box-shadow:0 6px 16px -8px rgba(124,108,242,.35);
@@ -862,6 +864,7 @@ html[data-skin="color"] button,html[data-skin="color"] input,html[data-skin="col
 <body>
 <div class="wrap">
   <div class="status" id="status">载入中…</div>
+  <button type="button" class="kbbar" id="kbBar" data-pg="pg-s-kb" hidden></button>
 
   <!-- 总览 -->
   <section id="v-home">
@@ -978,7 +981,7 @@ html[data-skin="color"] button,html[data-skin="color"] input,html[data-skin="col
     <div class="list" id="loanList"></div>
     <div class="btnrow" style="margin-top:10px"><button class="btn small pri" data-loan="out">🤝 借出 / 代付</button><button class="btn small" data-loan="back">收回</button><button class="btn small" data-loan="in">借入</button><button class="btn small" data-loan="repay">还钱</button></div>
 </div></div>
-<div class="pg" id="pg-set" role="dialog" aria-label="设定"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>设定</h2></header><div class="pgbody"><div class="tiles"><button type="button" class="tile" data-pg="pg-s-push"><i class="ti">🔔</i><b>通知</b><small class="ts" id="ts-push"></small></button><button type="button" class="tile" data-pg="pg-s-sync"><i class="ti">🔄</i><b>同步</b><small class="ts" id="ts-sync"></small></button><button type="button" class="tile" data-pg="pg-s-bk"><i class="ti">☁️</i><b>备份</b><small class="ts" id="ts-bk"></small></button><button type="button" class="tile" data-pg="pg-s-cat"><i class="ti">🏷️</i><b>分类</b><small class="ts" id="ts-catn"></small></button><button type="button" class="tile" data-pg="pg-s-epf"><i class="ti">🏛️</i><b>EPF</b><small class="ts" id="ts-sepf"></small></button><button type="button" class="tile" data-pg="pg-s-ms"><i class="ti">📆</i><b>每月从几号开始</b><small class="ts" id="ts-ms"></small></button></div></div></div>
+<div class="pg" id="pg-set" role="dialog" aria-label="设定"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>设定</h2></header><div class="pgbody"><div class="tiles"><button type="button" class="tile" data-pg="pg-s-push"><i class="ti">🔔</i><b>通知</b><small class="ts" id="ts-push"></small></button><button type="button" class="tile" data-pg="pg-s-sync"><i class="ti">🔄</i><b>同步</b><small class="ts" id="ts-sync"></small></button><button type="button" class="tile" data-pg="pg-s-bk"><i class="ti">☁️</i><b>备份</b><small class="ts" id="ts-bk"></small></button><button type="button" class="tile" data-pg="pg-s-cat"><i class="ti">🏷️</i><b>分类</b><small class="ts" id="ts-catn"></small></button><button type="button" class="tile" data-pg="pg-s-epf"><i class="ti">🏛️</i><b>EPF</b><small class="ts" id="ts-sepf"></small></button><button type="button" class="tile" data-pg="pg-s-ms"><i class="ti">📆</i><b>每月从几号开始</b><small class="ts" id="ts-ms"></small></button><button type="button" class="tile" data-pg="pg-s-kb"><i class="ti">⌨️</i><b>飞键记账</b><small class="ts" id="ts-kb"></small></button></div></div></div>
 <div class="pg" id="pg-s-ms" role="dialog" aria-label="每月从几号开始"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>每月从几号开始</h2></header><div class="pgbody">
       <div class="kv" style="align-items:center"><span>填 28 = 10/28 – 11/27 算 11 月</span><div class="divin"><input id="msDay" class="num" inputmode="numeric" style="width:60px" aria-label="每月开始日"><button class="btn small" id="msSave">保存</button></div></div>
       </div></div>
@@ -1003,6 +1006,7 @@ html[data-skin="color"] button,html[data-skin="color"] input,html[data-skin="col
 <div class="pg" id="pg-plan" role="dialog" aria-label="人生计划"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>人生计划</h2></header><div class="pgbody"><div class="planbtns"><button type="button" class="btn small pri" id="planBig">＋ 大开销</button><button type="button" class="btn small" id="planMove">＋ 搬钱</button></div><div class="card" id="rtTimeline"></div><h3 class="sh" id="hBig">🎯 一次性大开销</h3><div class="card" id="rtBig"></div><h3 class="sh" id="hMove">↪️ 搬钱计划</h3><div class="card" id="rtMoves"></div></div></div>
 <div class="pg" id="pg-life" role="dialog" aria-label="退休后的生活费"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>退休后的生活费</h2></header><div class="pgbody"><div id="rtPhases"></div></div></div>
 <div class="pg" id="pg-ass" role="dialog" aria-label="假设"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>假设</h2></header><div class="pgbody"><div class="card mirror" id="rtMirror"></div><div class="card" id="rtWhat"></div><details class="card fold2"><summary>📝 全部设定</summary><div id="rtSet" style="margin-top:8px"></div></details><h3 class="sh">🧑 我的 EPF</h3><div class="card" id="myEpfCard"></div><h3 class="sh">👩 妈妈的 EPF</h3><div class="card" id="mumSum"></div></div></div>
+<div class="pg" id="pg-s-kb" role="dialog" aria-label="飞键记账"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>飞键记账</h2></header><div class="pgbody" id="kbBox"></div></div>
 <div class="pg" id="pg-s-push" role="dialog" aria-label="通知"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>通知</h2></header><div class="pgbody"><div id="pushBox"></div></div></div>
 <div class="pg" id="pg-s-sync" role="dialog" aria-label="同步"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>同步</h2></header><div class="pgbody"><div class="card" id="syncBox"></div></div></div>
 </div>
@@ -1283,7 +1287,7 @@ async function linkLocal(){ // first time this device logs in: decide which copy
 let sbChan=null, liveT=null;
 function sbLive(){ if(!SB||sbChan) return; try{ sbChan=SB.channel("mb-"+uid).on("postgres_changes",{event:"*",schema:"public",table:SBT,filter:"user_id=eq."+uid},p=>{
     const r=p.new; if(!r||!r.id) return; if(obGet()[r.id]||Date.now()-(lastPut[r.id]||0)<4000) return;
-    if(r.id==="meta") applyMeta(r.data); else if(r.id.startsWith("tx-")) months[r.id.slice(3)]=((r.data&&r.data.items)||[]).map(t=>({...t}));
+    if(r.id==="meta") applyMeta(r.data); else if(r.id==="kb") kbTake(r.data); else if(r.id.startsWith("tx-")) months[r.id.slice(3)]=((r.data&&r.data.items)||[]).map(t=>({...t}));
     lastSync=new Date(); saveCache(); clearTimeout(liveT); liveT=setTimeout(()=>{ try{ render(); renderSync(); }catch(e){} },150); }).subscribe(); }catch(e){} }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&db&&SB&&!Object.keys(obGet()).length) pullAll().then(()=>{ lastSync=new Date(); syncState="ok"; saveCache(); render(); renderSync(); }).catch(()=>{}); });
 
@@ -1336,11 +1340,12 @@ async function pullAll(){
   snap.docs.forEach(d=>{
     if(!d.exists) return; const v=d.data();
     if(d.id==="meta") applyMeta(v);
+    else if(d.id==="kb") kbTake(v);
     else if(d.id.startsWith("tx-")) months[d.id.slice(3)]=(v.items||[]).map(t=>({...t}));
   });
   // changes made offline on this device are newer: lay them on top
   const o=obGet();
-  Object.entries(o).forEach(([id,v])=>{ if(id==="meta") applyMeta(v); else if(id.startsWith("tx-")) months[id.slice(3)]=(v.items||[]).map(t=>({...t})); });
+  Object.entries(o).forEach(([id,v])=>{ if(id==="meta") applyMeta(v); else if(id==="kb") kbTake(v); else if(id.startsWith("tx-")) months[id.slice(3)]=(v.items||[]).map(t=>({...t})); });
 }
 async function manualSync(){
   if(!db) return;
@@ -1392,7 +1397,7 @@ async function load(){
     base="data/users/"+uid;
     if(firstLink){ firstLink=false; await linkLocal(); }
     try{ await pullAll(); syncState="ok"; lastSync=new Date(); saveCache(); sbLive(); }
-    catch(e){ sbErr=e&&(e.message||e.code||String(e))||"?"; syncState="offline"; const o=obGet(); Object.entries(o).forEach(([id,v])=>{ if(id==="meta") applyMeta(v); else if(id.startsWith("tx-")) months[id.slice(3)]=(v.items||[]).map(t=>({...t})); }); }
+    catch(e){ sbErr=e&&(e.message||e.code||String(e))||"?"; syncState="offline"; const o=obGet(); Object.entries(o).forEach(([id,v])=>{ if(id==="meta") applyMeta(v); else if(id==="kb") kbTake(v); else if(id.startsWith("tx-")) months[id.slice(3)]=(v.items||[]).map(t=>({...t})); }); }
     renderSync(); if(Object.keys(obGet()).length) flush();
   }else{
     try{
@@ -1402,7 +1407,7 @@ async function load(){
     }catch(e){}
     renderSync();
   }
-  render(); renderBk(); autoDrive(); saveCache();
+  render(); renderBk(); autoDrive(); saveCache(); renderKb(); kbRun();
 }
 
 // ---------- calc ----------
@@ -1563,6 +1568,7 @@ function missingDivs(){
 // ---------- render ----------
 function render(){
   if(!viewMonth) viewMonth=curPeriod();
+  try{ renderKb(); }catch(e){}
   document.querySelector('[data-tab="bud"]').classList.toggle("reddot",budAlerts().length>0);
   document.documentElement.dataset.skin="color";
   if(document.activeElement?.id!=="msDay") $("#msDay").value=SD();
@@ -3463,6 +3469,70 @@ function fxOnOpen(tx){
   else { const s=lsGet("mb:fxcur",null); fxS.cur=s&&Date.now()-s.t<12*3600e3?s.c:"MYR"; }
   fxDraw(); if(fxS.cur!=="MYR") fxFetch().then(fxDraw);
 }
+
+// ===== ⌨️ 飞键记账：飞键把「午餐 15」放进飞贴的小仓库（clip_kv：mbin），这里收进来；这里把户口名字放过去（mbaccs，没有余额）=====
+// KB = {pair:{u,k,r}, seen:{id:1}, recent:[txid], todo:[txid 还没分类]}；自己一行（id "kb"），不进 meta、不进备份
+const KBNO="没分类";
+let KB=lsGet("mb:kb",null)||{}, kbBusy=false, kbAt=0, kbErr="";
+function kbTake(v){ if(!v) return; KB={pair:v.pair||null,seen:{...(v.seen||{})},recent:[...(v.recent||[])],todo:[...(v.todo||[])]}; lsSet("mb:kb",KB); try{ renderKb(); }catch(e){} }
+function kbSave(){ lsSet("mb:kb",KB); writeDoc("kb",clone(KB)); renderKb(); }
+function kbParse(code){ const s=String(code||"").replace(/\s+/g,""), i=s.indexOf("FEITIE1:"); if(i<0) throw new Error("这不是飞贴的配对码（要以 FEITIE1: 开头）");
+  let j; try{ j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.slice(i+8).replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)))); }catch(e){ throw new Error("配对码坏掉了，是不是没复制完整？"); }
+  if(!/^https:\/\//.test(j.u||"")||!j.k||String(j.r||"").length<24) throw new Error("配对码不完整"); return {u:String(j.u).replace(/\/+$/,""),k:String(j.k),r:String(j.r)}; }
+async function kbRpc(fn,b,p){ p=p||KB.pair; const h={"Content-Type":"application/json",apikey:p.k}; if(p.k.startsWith("eyJ")) h.Authorization="Bearer "+p.k;
+  const r=await fetch(p.u+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify({p_key:p.r,...b})}), t=await r.text(); let j=null; try{ j=JSON.parse(t); }catch(e){}
+  if(!r.ok) throw new Error(r.status+" "+(j&&j.message||t).slice(0,160)); return j; }
+async function kbPublish(p){ // 户口名字给键盘用：常用的排前面
+  const since=ymd(new Date(Date.now()-60*86400000)), n={}; allTx().forEach(t=>{ if(t.type==="expense"&&t.date>=since&&t.date<=today()) n[t.accountId]=(n[t.accountId]||0)+1; });
+  const ok=a=>!a.hidden&&["cash","bank","ewallet","credit","saving"].includes(a.type), v=JSON.stringify(meta.accounts.filter(ok).sort((a,b)=>(n[b.id]||0)-(n[a.id]||0)).map(a=>({id:a.id,n:a.name,e:accEmoji(a)})));
+  if(!p&&lsGet("mb:kbpub","")===v) return; await kbRpc("clip_kv_put",{p_k:"mbaccs",p_v:v},p); lsSet("mb:kbpub",v); }
+function kbCat(note){ const k=note.toLowerCase().trim(), subs=flatCats("expense"), m={}; let near=null;
+  allTx().filter(t=>t.type==="expense"&&t.category&&subs.includes(t.category)&&t.note).sort((a,b)=>b.date.localeCompare(a.date)).forEach(t=>{ const x=t.note.toLowerCase().trim(); if(x===k) m[t.category]=(m[t.category]||0)+1; else if(!near&&k.length>1&&x.length>1&&(x.includes(k)||k.includes(x))) near=t.category; });
+  const top=Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; if(top) return top[0]; const c=subs.find(x=>x.toLowerCase()===k); return c||near||subs.find(x=>x.length>1&&k.includes(x.toLowerCase()))||null; }
+async function kbRun(force){
+  if(!KB.pair||kbBusy||!ready||!navigator.onLine||!force&&Date.now()-kbAt<8000) return; kbBusy=true; kbAt=Date.now();
+  try{ await kbPublish();
+    const r=await kbRpc("clip_kv_get",{p_k:"mbin"}); let L=[]; try{ L=JSON.parse(r&&r[0]&&r[0].v||"[]"); }catch(e){} if(!Array.isArray(L)) L=[]; kbErr="";
+    const valid=x=>x&&/^[a-z0-9]{6,40}$/.test(x.id||"")&&/^\d{4}-\d\d-\d\d$/.test(x.d||"")&&x.a>0&&x.a<1e8;
+    const fresh=()=>L.filter(x=>valid(x)&&(x.x?KB.seen[x.id]===1:!KB.seen[x.id]));
+    if(fresh().length){
+      if(db){ await flush(); if(Object.keys(obGet()).length) throw new Error("云端还没同步好，等下再收"); await pullAll(); saveCache(); } // 先拿最新的，才不会盖掉别台记的
+      let add=0, un=0; const wait=[];
+      for(const x of fresh()){ const id="kb-"+x.id, old=allTx().find(t=>t.id===id);
+        if(x.x){ if(old) removeTx(old); KB.seen[x.id]=2; KB.recent=(KB.recent||[]).filter(i=>i!==id); KB.todo=(KB.todo||[]).filter(i=>i!==id); un++; continue; }
+        if(!accById(x.acc)){ wait.push(x); continue; }
+        if(!old){ const cat=kbCat(x.n||""); putTx({id,created:new Date(x.t||Date.now()).toISOString(),type:"expense",amount:r2(x.a/100),date:x.d,accountId:x.acc,note:String(x.n||"").slice(0,60),category:cat||KBNO}); if(!cat) KB.todo=[id,...(KB.todo||[])]; add++; }
+        KB.seen[x.id]=1; KB.recent=[id,...(KB.recent||[]).filter(i=>i!==id)].slice(0,20); }
+      if(add||un){ const live=new Set(L.map(x=>x.id)); Object.keys(KB.seen).forEach(i=>{ if(!live.has(i)) delete KB.seen[i]; }); kbSave(); render(); if(add) toast(`⌨️ 飞键记的 ${add} 笔收进来了`); }
+      if(wait.length) kbErr=`有 ${wait.length} 笔的户口在钱簿里找不到（删掉了？），没收进来：`+wait.map(x=>`${x.n} RM ${money(x.a/100)}`).join("、");
+    }
+  }catch(e){ kbErr=String(e&&e.message||e); } finally{ kbBusy=false; renderKb(); } }
+function kbTodo(){ return (KB.todo||[]).map(i=>allTx().find(t=>t.id===i)).filter(t=>t&&(!t.category||t.category===KBNO)); }
+function renderKb(){
+  const td=kbTodo(), bar=$("#kbBar"), ts=$("#ts-kb"); if(ts) ts.textContent=!KB.pair?"还没连":td.length?`${td.length} 笔没分类`:"已连上";
+  if(bar){ bar.hidden=!td.length; bar.textContent=`⌨️ 飞键记的 ${td.length} 笔还没分类，点这里选 ›`; }
+  const box=$("#kbBox"); if(!box||typingIn(box)) return;
+  if(!KB.pair){ const here=lsGet("fp.cfg",null);
+    box.innerHTML=`<div class="card"><p style="margin:0 0 10px">在任何地方用飞键打「午餐 15」，键盘上面会问你要不要记，选户口就好。</p>${here&&here.u&&here.k&&here.r?'<button type="button" class="btn pri" id="kbHere" style="width:100%;margin-bottom:12px">用这台设备上的飞贴连接</button><p class="hint" style="margin:0 0 6px">或者贴配对码：</p>':'<p class="hint" style="margin:0 0 6px">去飞贴网页 → 设定 → 复制配对码，贴在这里（跟飞键用同一个）：</p>'}
+      <div class="addline"><input id="kbCode" placeholder="FEITIE1:…" autocomplete="off" aria-label="飞贴配对码"><button type="button" class="btn small pri" id="kbGo" style="white-space:nowrap">连接</button></div><p class="hint" id="kbMsg" role="status" style="margin:8px 0 0"></p></div>`; return; }
+  const row=t=>{ const a=accById(t.accountId); return `<button type="button" class="kbrow" data-kbtx="${esc(t.id)}"><span>${esc(t.note||"支出")}<small class="${td.includes(t)?"neg":""}">${esc(t.date.slice(5).replace("-","/"))} · ${esc(a?a.name:"?")} · ${td.includes(t)?"还没分类，点我选":esc(t.category)}</small></span><b class="num">${money(t.amount)}</b></button>`; };
+  const done=(KB.recent||[]).map(i=>allTx().find(t=>t.id===i)).filter(t=>t&&!td.includes(t));
+  box.innerHTML=`${kbErr?`<div class="card"><p class="neg" style="margin:0">${esc(kbErr)}</p></div>`:""}${td.length?`<h3 class="sh">还没分类</h3><div class="card">${td.map(row).join("")}</div>`:""}
+    <h3 class="sh">最近从飞键记的</h3><div class="card">${done.length?done.map(row).join(""):'<p class="hint" style="margin:0">还没有。去飞键打「午餐 15」试试。</p>'}</div>
+    <div class="btnrow" style="margin-top:12px"><button type="button" class="btn small pri" id="kbPull">现在收</button><button type="button" class="btn small" id="kbOff">断开</button></div>
+    <p class="hint" style="margin:10px 0 0">飞键只拿到户口的名字，看不到余额。新加的户口，开一次钱簿就会送过去。</p>`; }
+async function kbConnect(p,msg){ msg("连接中…"); try{ await kbPublish(p); KB={pair:p,seen:KB.seen||{},recent:KB.recent||[],todo:KB.todo||[]}; kbSave(); document.activeElement&&document.activeElement.blur(); renderKb(); toast("连上了，几分钟内飞键就看得到户口"); kbRun(true); }
+  catch(e){ msg(/clip_kv_put|function/i.test(e.message)?"飞贴的云端还没跑 setup2.sql，跑了再试":/Failed to fetch/i.test(e.message)?"连不上，检查网络":"连不上："+e.message); } }
+document.addEventListener("click",async e=>{
+  const msg=t=>{ const m=$("#kbMsg"); if(m) m.textContent=t; };
+  const r=e.target.closest("[data-kbtx]"); if(r){ const t=allTx().find(x=>x.id===r.dataset.kbtx); if(t) openTx(t); return; }
+  if(e.target.closest("#kbHere")){ const c=lsGet("fp.cfg",{}); kbConnect({u:String(c.u).replace(/\/+$/,""),k:c.k,r:c.r},msg); return; }
+  if(e.target.closest("#kbGo")){ try{ kbConnect(kbParse($("#kbCode").value),msg); }catch(er){ msg(er.message); } return; }
+  if(e.target.closest("#kbPull")){ await kbRun(true); if(!kbErr) toast("都收好了"); return; }
+  if(e.target.closest("#kbOff")){ if(!await askConfirm("断开飞键记账？已经记进来的不会动。")) return; try{ await kbRpc("clip_kv_put",{p_k:"mbaccs",p_v:"[]"}); }catch(er){} lsSet("mb:kbpub",""); KB={...KB,pair:null}; kbErr=""; kbSave(); }
+});
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") setTimeout(()=>kbRun(),1500); });
+window.addEventListener("online",()=>setTimeout(()=>kbRun(),3000));
 
 load();
 setTimeout(()=>{ try{ const q=new URLSearchParams(location.search); if(!q.toString()) return; history.replaceState(null,"",location.pathname); const t=q.get("tab"); if(t&&document.querySelector(`[data-tab="${t}"]`)) showTab(t); if(q.get("add")) $("#fab").click(); }catch(e){} },700);
