@@ -46,7 +46,18 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 
 /* hero */
-.hero{padding:8px 0 4px}
+.hero{padding:8px 0 4px;position:relative}
+.nwdbtn{display:inline-block;margin-top:8px;border:1px solid currentColor;background:none;color:inherit;opacity:.85;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.nwlist{padding:4px 16px!important}
+.nws{padding:10px 0;border-bottom:1px solid var(--line)}
+.nwh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;margin-bottom:4px}
+.nwr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0 5px 12px}
+.nwn{display:flex;flex-direction:column;min-width:0}.nwn small{color:var(--ink2);font-size:12px}
+.nwr b{font-weight:600}.nwr b.muted{color:var(--ink2)}
+.nwtot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;font-weight:800;font-size:16px}
+.nwtot.big{border-top:2px solid var(--ink);font-size:18px}
+.nwadd{padding-left:0!important;border-top:1px dashed var(--line)}
+.nwnote{margin:6px 0 0;font-size:12px;color:var(--ink2)}
 .hero .lbl{color:var(--ink2);font-size:14px}
 .hero .big{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(38px,11vw,58px);line-height:1.1;letter-spacing:-.01em;margin:2px 0 6px}
 .hero .big small{font-size:.42em;font-weight:500;margin-right:6px;color:var(--ink2)}
@@ -893,6 +904,7 @@ html[data-skin="color"] button,html[data-skin="color"] input,html[data-skin="col
       <div class="big num" id="netWorth"><small>RM</small>0.00</div>
       <div id="nwTrue" style="font-size:13px;opacity:.85;margin:-2px 0 6px" hidden></div>
       <div class="hand"><span>手上可用</span><b class="num" id="liquid">RM 0.00</b></div>
+      <button type="button" class="nwdbtn" data-pg="pg-nwd">看明细 ›</button>
     </div>
 
 
@@ -966,6 +978,7 @@ html[data-skin="color"] button,html[data-skin="color"] input,html[data-skin="col
 
 <div id="pages">
 <div class="pg" id="pg-cat" role="dialog" aria-label="花在哪里"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>花在哪里</h2></header><div class="pgbody"><div class="monthbar"><h2 style="margin:0">本月</h2><div class="mnav"><button aria-label="上个月" data-mnav="-1">‹</button><span class="mLabel"></span><button aria-label="下个月" data-mnav="1">›</button></div></div>    <div id="catBars"></div></div></div>
+<div class="pg" id="pg-nwd" role="dialog" aria-label="净资产明细"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>净资产明细</h2></header><div class="pgbody" id="nwdBody"></div></div>
 <div class="pg" id="pg-comp" role="dialog" aria-label="资产分布"><header class="pghd"><button type="button" class="pgback" aria-label="返回">‹</button><h2>资产分布</h2></header><div class="pgbody">    <div class="comp">
       <div class="bar" id="compBar"></div>
       <div class="legend" id="legend"></div>
@@ -1592,7 +1605,7 @@ function render(){
   if(document.activeElement?.id!=="msDay") $("#msDay").value=SD();
   const rl=rangeLabel(viewMonth);
   document.querySelectorAll(".mLabel").forEach(e=>e.innerHTML=esc(monthLabel(viewMonth))+(rl?`<small class="rng">${rl}</small>`:""));
-  renderHome(); renderBudget(); renderTx(); renderAcc(); renderCats(); renderEpf(); renderCC(); renderYear(); renderGoal(); renderLoans(); renderInsts(); renderInstMini(); renderNw(); renderRecap(); renderBudAlert(); if(!$("#v-epf").hidden) renderRetire(); markCalc();
+  renderHome(); renderBudget(); renderTx(); renderAcc(); renderCats(); renderEpf(); renderCC(); renderYear(); renderGoal(); renderLoans(); renderInsts(); renderInstMini(); renderNw(); renderNwd(); renderRecap(); renderBudAlert(); if(!$("#v-epf").hidden) renderRetire(); markCalc();
 }
 function pctBar(v,max,color){const w=max>0?Math.min(100,v/max*100):0;return `<div class="track"><i style="width:${w}%;background:${color}"></i></div>`}
 
@@ -1614,6 +1627,31 @@ function autoInst(){ // future-dated credit card expenses, grouped
   return Object.values(g).sort((a,b)=>b.remaining-a.remaining);
 }
 function instList(){ return [...(meta.installs||[]).map(it=>{const l=instLeft(it);return {name:it.name,monthly:it.monthly,months:l.months,remaining:l.remaining,manual:it}}),...autoInst()]; }
+// 净资产明细：每个户口加起来怎样等于首页的数字
+function renderNwd(){
+  const el=$("#nwdBody"); if(!el) return;
+  const b=balances(), pend=pendingInst();
+  const inc=meta.accounts.filter(a=>!a.excludeNet), exc=meta.accounts.filter(a=>a.excludeNet);
+  const row=(name,v,sub,cls)=>`<div class="nwr"><span class="nwn">${esc(name)}${sub?`<small>${esc(sub)}</small>`:""}</span><b class="num ${cls||(v<0?"neg":"")}">${money(v)}</b></div>`;
+  let h="", total=0, step=0;
+  const sec=(title,rows,sub)=>{ step++; return `<div class="nws"><div class="nwh"><span>${step>1?"＋ ":""}${esc(title)}</span><b class="num ${sub<0?"neg":""}">${money(sub)}</b></div>${rows}</div>`; };
+  Object.keys(GROUPS).forEach(k=>{
+    const accs=inc.filter(a=>TYPES[a.type].group===k); if(!accs.length) return;
+    const sub=r2(accs.reduce((x,a)=>x+b[a.id],0)); total+=sub;
+    h+=sec(GROUPS[k].label,accs.sort((x,y)=>Math.abs(b[y.id])-Math.abs(b[x.id])).map(a=>row(a.name,b[a.id],(TYPES[a.type].label.split("（")[0])+(a.hidden?" · 已隐藏":""))).join(""),sub);
+  });
+  const bigIds=new Set((meta.installs||[]).filter(it=>it.bigEx).map(it=>"inst:"+it.id));
+  const pr=Object.entries(pend.per).filter(([k,v])=>v>0.004).map(([k,v])=>{ if(k.startsWith("inst:")){ const it=(meta.installs||[]).find(x=>"inst:"+x.id===k); return {name:it?it.name:"分期",sub:"分期还没还的"+(bigIds.has(k)?" · 大字不扣":""),v}; } const a=accById(k); return {name:a?a.name:"信用卡",sub:"信用卡未到期分期",v}; });
+  if(pr.length){ const sub=-r2(pr.reduce((x,r)=>x+r.v,0)); total+=sub; h+=sec("未到期分期 / 贷款余额",pr.map(r=>row(r.name,-r.v,r.sub)).join(""),sub); }
+  total=r2(total);
+  const exAmt=r2([...bigIds].reduce((x,k)=>x+(pend.per[k]||0),0));
+  h+=`<div class="nwtot"><span>＝ 真正的净资产</span><b class="num ${total<0?"neg":""}">RM ${money(total)}</b></div>`;
+  if(exAmt>0) h+=`<div class="nwr nwadd"><span class="nwn">＋ 加回 ${esc((meta.installs||[]).filter(it=>it.bigEx).map(it=>it.name).join("、"))}<small>你设定了大字净资产不扣这笔</small></span><b class="num">${money(exAmt)}</b></div><div class="nwtot big"><span>＝ 首页大字净资产</span><b class="num">RM ${money(total+exAmt)}</b></div>`;
+  const liq=inc.filter(a=>TYPES[a.type].group==="liquid");
+  h=`<div class="card nwsum"><div class="kv"><span>首页大字</span><b class="num">RM ${money(total+exAmt)}</b></div>${exAmt>0?`<div class="kv"><span>真正的净资产</span><b class="num">RM ${money(total)}</b></div>`:""}<div class="kv"><span>手上可用</span><b class="num">RM ${money(r2(liq.reduce((x,a)=>x+b[a.id],0)))}</b></div></div><div class="card nwlist">${h}</div>`;
+  if(exc.length) h+=`<h3 class="sh">不算进净资产的户口</h3><div class="card nwlist">${exc.map(a=>row(a.name,b[a.id],"你设定了不计入净资产","muted")).join("")}</div>`;
+  el.innerHTML=h;
+}
 function renderHome(){
   const b=balances(), g=groups(b), pend=pendingInst(); g.debt-=pend.total;
   const net=g.liquid+g.saving+g.invest+g.retire+g.recv+g.debt;
