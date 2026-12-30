@@ -3275,10 +3275,16 @@ $("#msSave").onclick=()=>{const v=parseInt($("#msDay").value,10);if(!(v>=1&&v<=3
 function fixId(l,m){return "fix-"+l.id+"-"+m}
 function fixDone(l,m){return periodTx(m).some(t=>t.id===fixId(l,m))}
 function fixDate(m){const td=today(),a=periodStart(m),b=periodEnd(m);return td<a?a:td>b?b:td}
-function toggleFix(id,on){
+async function toggleFix(id,on){
   const l=meta.budgets.find(x=>x.id===id); if(!l) return;
   const m=viewMonth, tid=fixId(l,m), old=periodTx(m).find(t=>t.id===tid);
-  if(!on){ if(old) removeTx(old); render(); toast("已取消"); return; }
+  if(!on){
+    if(!old){ render(); return; }
+    render(); // 先把勾放回去，确定了才真的取消
+    if(!await askConfirm(`确定拿掉「${l.name}」的勾？\n${old.date.slice(5).replace("-","/")} 那笔 RM ${money(old.amount)} 会一起删掉。`)) return;
+    const cur=periodTx(m).find(t=>t.id===tid); if(cur) removeTx(cur);
+    render(); toast("已取消"); return;
+  }
   if(old) return;
   const amt=linesForMonth(m).lines.find(x=>x.id===l.id)?.amount??l.amount;
   if(!(amt>0)){ toast("这个月是 0，不用打勾"); render(); return; }
