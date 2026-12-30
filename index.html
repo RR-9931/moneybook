@@ -1858,13 +1858,14 @@ function renderTrack(){
   <tr class="hl"><td>累计</td><td class="num">${money0(rows[rows.length-1].plan)}</td><td class="num">${money0(rows[rows.length-1].actual)}</td><td class="num ${rows[rows.length-1].actual>=rows[rows.length-1].plan?"pos":"neg"}">${money0(rows[rows.length-1].actual-rows[rows.length-1].plan)}</td></tr></table></div></details>`;
 }
 
+function loanTitle(t){ const a=accById(t.accountId), to=accById(t.toAccountId); return to?.type==="recv"?`借出给 ${t.who}`:a?.type==="recv"?`${t.who} 还钱`:to?.type==="payable"?`还给 ${t.who}`:`跟 ${t.who} 借`; }
 function txRow(t){
   const a=accById(t.accountId), to=accById(t.toAccountId);
   let title, cls="", amt=t.amount, color="var(--sky)", ch="转";
   if(t.type==="expense"){ title=t.category||"支出"; cls="neg"; amt=-t.amount; color="var(--seal)"; ch=[...(t.category||"支")][0]; }
   else if(t.type==="income"){ title=t.category||"收入"; cls="pos"; color="var(--jade)"; ch=[...(t.category||"收")][0]; }
   else if(t.type==="transfer"&&t.category&&!t.who){ title=t.category; }
-  else if(t.type==="transfer"){ title=t.who?(to?.type==="recv"?`借出给 ${t.who}`:a?.type==="recv"?`${t.who} 还钱`:to?.type==="payable"?`还给 ${t.who}`:`跟 ${t.who} 借`):(a?.name||"?")+" → "+(to?.name||"?"); }
+  else if(t.type==="transfer"){ title=t.who?loanTitle(t):(a?.name||"?")+" → "+(to?.name||"?"); }
   else { title="余额调整"; cls=t.amount<0?"neg":"pos"; color="var(--gold)"; ch="调"; }
   if(colorful()){ if(t.type==="expense"||t.type==="income"){const st=gStyle(t.type,t.category);color=st.c;ch=st.e;} else if(t.type==="transfer"){color="#0EA5E9";ch="🔁";} else {color="#F59E0B";ch="⚖️";} }
   const sub=[t.date.slice(5).replace("-","/"), t.type!=="transfer"?(a?.name||"已删除户口"):(t.category&&!t.who?`🔁 ${a?.name||"?"} → ${to?.name||"?"}`:t.category?`🏷 ${t.category}`:""), t.fx?`💱 ${t.fx.c} ${money(t.fx.a)}`:"", t.note||""].filter(Boolean).join("  ");
@@ -1888,7 +1889,7 @@ function fSumDraw(list,acc,ft,fixOut,opt){
   const an=acc?accById(acc)?.name||"":"", ml=monthLabel(viewMonth), row=(l,v,c)=>`<div class="kv"><span>${l}</span><b class="num ${c||""}">RM ${money(v)}</b></div>`;
   let h=`${opt.q?`<div class="fsq">搜索「${esc(opt.q)}」</div>`:""}<div class="kv" style="margin-bottom:4px"><b>${esc(an||"全部户口")}${ft?" · "+TXT[ft]:""}</b><small style="color:var(--ink2)">${opt.all?"全部月份":ml} · ${list.length} 笔</small></div>`;
   if(!acc){
-    if(!ft){ if(out||!inc) h+=row("支出",out,"neg"); if(inc) h+=row("收入",inc,"pos"); if(tr) h+=row("转账",tr); const net=inc-out; if(inc&&out) h+=`<div class="kv fsnet"><span>相差（收入 − 支出）</span><b class="num ${net<0?"neg":"pos"}">${net<0?"−":"+"}RM ${money(Math.abs(net))}</b></div>`; }
+    if(!ft){ if(out||(!inc&&!tr)) h+=row("支出",out,"neg"); if(inc) h+=row("收入",inc,"pos"); if(tr) h+=row("转账",tr); const net=inc-out; if(inc&&out) h+=`<div class="kv fsnet"><span>相差（收入 − 支出）</span><b class="num ${net<0?"neg":"pos"}">${net<0?"−":"+"}RM ${money(Math.abs(net))}</b></div>`; }
     if(ft==="expense") h+=row("支出合计",out,"neg");
     else if(ft==="income") h+=row("收入合计",inc,"pos");
     else if(ft==="transfer") h+=row("转账合计",tr);
@@ -1930,7 +1931,7 @@ function renderTx(){
     $("#qInfo").innerHTML=`<div class="monthbar" style="margin:0 0 6px"><h2 style="margin:0">${esc(lineF.label)}</h2><button class="btn small" data-linef-back>‹ 回预算</button></div><div class="kv"><span>${monthLabel(lineF.m)}</span><b>${list.length} 笔 · RM ${money(tot)}</b></div>`;
   } else if(searching){
     const toks=q.split(/\s+/);
-    const hay=t=>[t.note,t.category,t.category?groupOf(t.type==="income"?"income":"expense",t.category):"",accById(t.accountId)?.name,accById(t.toAccountId)?.name,TXT[t.type],Math.abs(t.amount).toFixed(2),t.date].filter(Boolean).join(" ").toLowerCase();
+    const hay=t=>[t.note,t.who?loanTitle(t):"",t.type==="adjust"?"余额调整":"",t.fx?.c,t.category,t.category?groupOf(t.type==="income"?"income":"expense",t.category):"",accById(t.accountId)?.name,accById(t.toAccountId)?.name,TXT[t.type],Math.abs(t.amount).toFixed(2),t.date].filter(Boolean).join(" ").toLowerCase();
     const match=t=>toks.every(k=>{const n=parseFloat(k.replace(/^rm/,""));if(/^rm?\d+(\.\d+)?$/.test(k)&&!isNaN(n)) return Math.abs(Math.abs(t.amount)-n)<0.005||Math.abs(t.amount).toFixed(2).startsWith(k.replace(/^rm/,""))||hay(t).includes(k); return hay(t).includes(k)});
     const all=qScope==="all", base=all?allTx():periodTx(viewMonth);
     list=base.filter(t=>pass(t)&&match(t)).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created));
