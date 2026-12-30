@@ -3629,7 +3629,6 @@ function hpApps(live){
     const newer=o&&o.last&&sy&&Date.parse(o.last)>sy+2*864e5; if(on&&newer) x.push(["bad",`最近写的还没同步（上次 ${hpDays(sy)} 天前）`]);
     if(set.gas){ if(!gd||hpDays(gd)>=14) x.push(["warn",gd?`Drive ${hpDays(gd)} 天没备份（打开它就会备份）`:"Drive 还没备份过"]); } else if(!on&&(!bk||hpDays(bk)>=14)) x.push(["bad","也没备份，手机坏了照片就没了"]); else x.push(["warn","没开自动备份"]);
     app("my","密语相册","📔",n,{login:on?log(1,"shzgl-auth"):"",cloud:on?live.z:null,extra:x}); }
-  { const o=lsGet("todo:v1",null)||{}; app("td","别拖了","✅",cnt(o.items),{login:log(o.uid,"sz-auth"),pend:cnt(o.dirty)+cnt(o.dels),cloud:o.uid?live.s:null}); }
   app("sz","书斋","📖",cnt(lsGet("sz.lib",[]))+cnt(lsGet("sz.local",[])),{login:log(lsGet("sz.uid",""),"sz-auth"),pend:cnt(lsGet("sz.dirty",[])),cloud:live.s});
   if(has("fp.cfg")||KB.pair) L.push({id:"fp",n:"飞贴 / 飞键",e:"📋",st:live.s===false||KB.pair&&kbErr?"bad":"ok",m:live.s===false?"云端连不到，Supabase 可能停了":KB.pair&&kbErr?"飞键记账："+kbErr:"没事"});
   return L; }
